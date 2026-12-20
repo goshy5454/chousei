@@ -46,6 +46,7 @@ button,input,textarea{font:inherit;color:inherit}
 label.f{display:block;font-size:14px;font-weight:600;margin:18px 0 8px}
 label.f small{font-weight:400;color:var(--faint);margin-left:6px}
 .in{width:100%;font-size:16px;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s}
+select.in{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px;cursor:pointer}
 .in:focus{outline:none;border-color:var(--acc);background:var(--card)}
 textarea.in{min-height:110px;resize:vertical;line-height:1.7}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -177,11 +178,7 @@ details.org[open]>summary{color:var(--ink)}
 
 <!-- ================= HOME ================= -->
 <section id="vHome" class="hide">
-  <div class="hero">
-    <h1>みんなの都合を、<br>すっきり集める。</h1>
-    <p>候補日を並べてURLを送るだけ。ほとんどの人が来られない日は自動で消えて、決めやすい日だけが残ります。</p>
-  </div>
-  <div class="stack">
+  <div class="stack" style="padding-top:24px">
     <form class="card" id="fNew" novalidate>
       <label class="f" for="nTitle" style="margin-top:0">イベント名</label>
       <input class="in" id="nTitle" maxlength="100" placeholder="例：年末の打ち上げ" autocomplete="off">
@@ -190,7 +187,7 @@ details.org[open]>summary{color:var(--ink)}
       <label class="f" for="nDate">候補日程</label>
       <div class="row">
         <input class="in" id="nDate" type="date" style="flex:1 1 150px;width:auto" aria-label="日付">
-        <input class="in" id="nTime" type="time" style="flex:1 1 110px;width:auto" aria-label="時刻（任意）">
+        <select class="in" id="nTime" style="flex:1 1 110px;width:auto" aria-label="時刻"></select>
         <button type="button" class="btn ghost" id="bAddDate">追加</button>
       </div>
       <div class="chips" id="nChips"></div>
@@ -211,10 +208,9 @@ details.org[open]>summary{color:var(--ink)}
     <button type="button" class="link" id="toHome">← 新しいイベントを作る</button>
     <h1 id="eTitle"></h1>
     <p class="memo" id="eMemo"></p>
-    <div class="meta"><span>回答 <b id="mResp">0</b> 人</span><span>候補 <b id="mCand">0</b> 日</span></div>
-    <div class="share">
-      <input id="shareUrl" readonly aria-label="このイベントのURL">
-      <button type="button" class="btn sm" id="bCopy">URLをコピー</button>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <div class="meta" style="margin:0"><span>回答 <b id="mResp">0</b> 人</span><span>候補 <b id="mCand">0</b> 日</span></div>
+      <button type="button" class="btn line sm" id="bCopy">リンクをコピー</button>
     </div>
   </div>
 
@@ -387,7 +383,6 @@ function renderEvent(){
   document.title=(ev.title||'日程調整')+' | 日程調整';
   $('eTitle').textContent=ev.title||'(無題)';
   $('eMemo').textContent=ev.memo||'';$('eMemo').classList.toggle('hide',!ev.memo);
-  $('shareUrl').value=BASE+'?e='+ev.id;
   const st=stats(),act=st.filter(c=>!c.ex),hid=st.filter(c=>c.ex);
   $('mResp').textContent=answers.length;$('mCand').textContent=act.length;
   const best=pickBest(act);
@@ -498,12 +493,19 @@ $('bDelEv').onclick=twoStep($('bDelEv'),async()=>{await api('deleteEvent',evId);
 
 /* ---------- 共有 ---------- */
 $('bCopy').onclick=async()=>{
-  const i=$('shareUrl');
-  try{await navigator.clipboard.writeText(i.value);toast('URLをコピーしました')}
-  catch(e){i.focus();i.select();try{document.execCommand('copy');toast('URLをコピーしました')}catch(_){toast('選択したのでコピーしてください')}}
+  if(!ev)return;
+  const url=BASE+'?e='+ev.id;
+  try{await navigator.clipboard.writeText(url);toast('リンクをコピーしました')}
+  catch(e){
+    const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+    t.remove();toast(ok?'リンクをコピーしました':'コピーできませんでした：'+url);
+  }
 };
 
 /* ---------- 作成 ---------- */
+// 時刻は15分刻み。00:00 を一番上に、最後に「時刻なし」
+$('nTime').innerHTML=Array.from({length:96},(_,i)=>{const v=String(i/4|0).padStart(2,'0')+':'+String(i%4*15).padStart(2,'0');return `<option value="${v}">${v}</option>`}).join('')+'<option value="">時刻なし</option>';
 function renderChips(){
   $('nChips').innerHTML=chips.map((c,i)=>`<span class="chip">${esc(c)}<button type="button" data-rm="${i}" aria-label="${esc(c)}を削除">✕</button></span>`).join('');
 }
