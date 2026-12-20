@@ -45,6 +45,8 @@ button,input,textarea{font:inherit;color:inherit}
 @media(prefers-color-scheme:dark){.card{box-shadow:inset 0 0 0 1px var(--line)}}
 label.f{display:block;font-size:14px;font-weight:600;margin:18px 0 8px}
 label.f small{font-weight:400;color:var(--faint);margin-left:6px}
+label.f small.req{color:var(--x);font-weight:600}
+.in.bad,.wds.bad .tg{border-color:var(--x)}
 .in{width:100%;font-size:16px;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s}
 select.in{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px;cursor:pointer}
 .in:focus{outline:none;border-color:var(--acc);background:var(--card)}
@@ -306,17 +308,17 @@ details.bulk .in{background:var(--card)}
   <form class="sheet" id="fAns" role="dialog" aria-modal="true" aria-labelledby="fHead" novalidate>
     <div class="sh-head"><h2 id="fHead">出欠を入力</h2><button type="button" class="x-btn" id="bClose" aria-label="閉じる">✕</button></div>
     <div class="sh-body">
-      <label class="f" for="aName" style="margin-top:6px">お名前</label>
+      <label class="f" for="aName" style="margin-top:6px">お名前<small class="req">必須</small></label>
       <input class="in" id="aName" maxlength="40" autocomplete="name" placeholder="例：山田">
       <div class="all"><label for="aAll">まとめて</label><select id="aAll"><option value="-">選ぶ…</option><option value="o">全部 ○</option><option value="t">全部 △</option><option value="x">全部 ×</option><option value="">クリア</option></select></div>
       <ul class="qa" id="aList"></ul>
       <label class="f" for="aComment">コメント<small>任意</small></label>
       <input class="in" id="aComment" maxlength="200" placeholder="遅れて参加します、など">
-      <label class="f" for="aPlace">都合のいい場所<small>任意</small></label>
+      <label class="f" for="aPlace">都合のいい場所<small class="req">必須</small></label>
       <input class="in" id="aPlace" maxlength="100" placeholder="例：名古屋駅周辺、多治見駅近く">
-      <label class="f" for="aFood">食べ物のアレルギー・好きなもの<small>任意</small></label>
-      <textarea class="in" id="aFood" maxlength="300" style="min-height:72px" placeholder="例：えびアレルギー／焼肉が好き"></textarea>
-      <label class="f">お酒<small>複数選べます</small></label>
+      <label class="f" for="aFood">食べ物のアレルギー・好き嫌い<small class="req">必須</small></label>
+      <textarea class="in" id="aFood" maxlength="300" style="min-height:72px" placeholder="例：えびアレルギー／辛いものが苦手（なければ「特になし」）"></textarea>
+      <label class="f">お酒<small class="req">必須</small><small>複数選べます</small></label>
       <div class="wds" id="aDrinks" role="group" aria-label="お酒"><button type="button" class="tg" data-dk="lots" aria-pressed="false">好き（飲み放題）</button><button type="button" class="tg" data-dk="some" aria-pressed="false">嗜む程度（1・2杯）</button><button type="button" class="tg" data-dk="none" aria-pressed="false">飲まない</button></div>
     </div>
     <div class="sh-foot">
@@ -500,7 +502,7 @@ function renderEvent(){
   $('comments').innerHTML=cms.map(a=>`<div class="cm"><span class="av" style="background:${avColor(a.name)}">${esc([...String(a.name)][0]||'?')}</span><div style="flex:1"><b>${esc(a.name)}</b>${
     a.comment?`<p>${esc(a.comment)}</p>`:''}${
     a.place?`<div class="mrow"><em>場所</em>${esc(a.place)}</div>`:''}${
-    a.food?`<div class="mrow"><em>食べ物</em>${esc(a.food)}</div>`:''}${
+    a.food?`<div class="mrow"><em>アレルギー・好き嫌い等</em>${esc(a.food)}</div>`:''}${
     a.drinks&&a.drinks.length?`<div class="mrow"><em>お酒</em>${a.drinks.filter(d=>DK[d]).map(d=>`<span class="dk">${DK[d]}</span>`).join('')}</div>`:''}</div></div>`).join('');
   // organizer
   if(document.activeElement!==$('sTh'))$('sTh').value=+ev.threshold||80;
@@ -527,6 +529,7 @@ function openSheet(id){
   $('aName').value=draft.name;$('aComment').value=draft.comment;$('aPlace').value=draft.place;$('aFood').value=draft.food;
   document.querySelectorAll('#aDrinks [data-dk]').forEach(b=>b.setAttribute('aria-pressed',draft.drinks.includes(b.dataset.dk)));
   drawPicks();
+  ['aName','aPlace','aFood','aDrinks'].forEach(i=>$(i).classList.remove('bad'));
   $('veil').classList.add('on');$('veil').setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
   setTimeout(()=>(a?$('bSave'):$('aName')).focus(),50);
@@ -555,19 +558,22 @@ $('aAll').addEventListener('change',e=>{
   for(const c of stats().filter(c=>!c.ex)){if(v)draft.marks[c.id]=v;else delete draft.marks[c.id]}
   drawPicks();
 });
-$('aName').oninput=e=>{if(draft)draft.name=e.target.value};
+$('aName').oninput=e=>{if(draft)draft.name=e.target.value;e.target.classList.remove('bad')};
 $('aComment').oninput=e=>{if(draft)draft.comment=e.target.value};
-$('aPlace').oninput=e=>{if(draft)draft.place=e.target.value};
-$('aFood').oninput=e=>{if(draft)draft.food=e.target.value};
+$('aPlace').oninput=e=>{if(draft)draft.place=e.target.value;e.target.classList.remove('bad')};
+$('aFood').oninput=e=>{if(draft)draft.food=e.target.value;e.target.classList.remove('bad')};
 $('aDrinks').addEventListener('click',e=>{
   const b=e.target.closest('[data-dk]');if(!b||!draft)return;
   const k=b.dataset.dk,i=draft.drinks.indexOf(k);
   if(i<0)draft.drinks.push(k);else draft.drinks.splice(i,1);
-  b.setAttribute('aria-pressed',i<0);
+  b.setAttribute('aria-pressed',i<0);$('aDrinks').classList.remove('bad');
 });
 $('fAns').onsubmit=async e=>{
   e.preventDefault();if(!draft)return;
-  if(!draft.name.trim()){$('aName').focus();toast('お名前を入れてください');return}
+  const need=[['aName',!draft.name.trim(),'お名前'],['aPlace',!draft.place.trim(),'都合のいい場所'],['aFood',!draft.food.trim(),'食べ物のアレルギー・好き嫌い'],['aDrinks',!draft.drinks.length,'お酒']];
+  need.forEach(([id,bad])=>$(id).classList.toggle('bad',bad));
+  const miss=need.filter(x=>x[1]);
+  if(miss.length){const el=$(miss[0][0]);el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus&&el.tagName!=='DIV')el.focus({preventScroll:true});toast(miss.map(x=>x[2]).join('・')+'を入力してください');return}
   busy=true;$('bSave').disabled=true;$('bSave').textContent='保存中…';
   try{const d=await api('saveAnswer',evId,editing==='new'?'':editing,draft);closeSheet();apply(d);toast('回答を保存しました')}
   catch(err){toast('保存できませんでした：'+errMsg(err))}

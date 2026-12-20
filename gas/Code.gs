@@ -219,6 +219,9 @@ function saveAnswer(eventId, answerId, data) {
       if (valid[k] && MARKS[m]) marks[k] = m;
     });
     const drinks = (Array.isArray(data.drinks) ? data.drinks : []).filter((d, i, a) => DRINKS[d] && a.indexOf(d) === i);
+    if (!str_(data.place, 100)) throw new Error('都合のいい場所を入れてください');
+    if (!str_(data.food, 300)) throw new Error('食べ物のアレルギー・好き嫌いを入れてください（なければ「特になし」）');
+    if (!drinks.length) throw new Error('お酒を選んでください');
     const s = ansSheet_();
     const vals = rows_(s);
     let r = 0, at = Date.now();
@@ -266,7 +269,7 @@ function notify_(eventId, event, answer, isNew) {
     const lines = (event.cands || []).map(c => '  ' + (sym[answer.marks[c.id]] || '－') + '  ' + c.label);
     const extra = [];
     if (answer.place) extra.push('都合のいい場所：' + answer.place);
-    if (answer.food) extra.push('食べ物（アレルギー・好きなもの）：' + answer.food);
+    if (answer.food) extra.push('アレルギー・好き嫌い等：' + answer.food);
     if (answer.drinks && answer.drinks.length) extra.push('お酒：' + answer.drinks.map(d => DRINKS[d]).join('、'));
     if (answer.comment) extra.push('コメント：' + answer.comment);
     const link = event.pageUrl ? event.pageUrl + '?e=' + eventId : ScriptApp.getService().getUrl() + '?e=' + eventId;
