@@ -161,7 +161,7 @@ details.org[open]>summary{color:var(--ink)}
 .pick button.t[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
 .pick button.x[aria-pressed=true]{background:var(--x);border-color:var(--x);color:#fff}
 .all{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--sub);margin:4px 0 2px}
-.all button{border:0;background:var(--soft);border-radius:999px;padding:0 12px;min-height:32px;font-size:13px;cursor:pointer;color:var(--sub)}
+.all select{appearance:none;-webkit-appearance:none;border:0;background-color:var(--soft);border-radius:999px;padding:0 32px 0 14px;min-height:36px;font-size:14px;cursor:pointer;color:var(--ink);background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:all .25s;z-index:60;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
@@ -263,7 +263,7 @@ details.org[open]>summary{color:var(--ink)}
     <div class="sh-body">
       <label class="f" for="aName" style="margin-top:6px">お名前</label>
       <input class="in" id="aName" maxlength="40" autocomplete="name" placeholder="例：山田">
-      <div class="all"><span>まとめて</span><button type="button" data-all="o">全部○</button><button type="button" data-all="">クリア</button></div>
+      <div class="all"><label for="aAll">まとめて</label><select id="aAll"><option value="-">選ぶ…</option><option value="o">全部 ○</option><option value="t">全部 △</option><option value="x">全部 ×</option><option value="">クリア</option></select></div>
       <ul class="qa" id="aList"></ul>
       <label class="f" for="aComment">コメント<small>任意</small></label>
       <input class="in" id="aComment" maxlength="200" placeholder="遅れて参加します、など">
@@ -455,9 +455,9 @@ $('aList').addEventListener('click',e=>{
   if(draft.marks[c]===m)delete draft.marks[c];else draft.marks[c]=m;
   b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',draft.marks[c]===x.dataset.m));
 });
-document.querySelector('.all').addEventListener('click',e=>{
-  const b=e.target.closest('[data-all]');if(!b||!draft)return;
-  for(const c of stats().filter(c=>!c.ex)){if(b.dataset.all)draft.marks[c.id]=b.dataset.all;else delete draft.marks[c.id]}
+$('aAll').addEventListener('change',e=>{
+  const v=e.target.value;e.target.value='-';if(v==='-'||!draft)return;
+  for(const c of stats().filter(c=>!c.ex)){if(v)draft.marks[c.id]=v;else delete draft.marks[c.id]}
   drawPicks();
 });
 $('aName').oninput=e=>{if(draft)draft.name=e.target.value};
