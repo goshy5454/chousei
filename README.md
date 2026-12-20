@@ -12,6 +12,6 @@
 | --- | --- |
 | `src/app.html` | 画面の元ファイル。ここを直して `node build.js` |
 | `index.html` | GitHub Pages 用（build.js が生成） |
-| `config.js` | Apps Script の URL |
+| `config.js` | Apps Script の URL（変えたら `node build.js` で index.html に反映） |
 | `gas/Code.gs` | Apps Script のコード（データ保存・API） |
 | `gas/Index.html` | Apps Script だけで表示する場合の画面（build.js が生成） |
