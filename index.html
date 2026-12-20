@@ -4,6 +4,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>日程調整</title>
 <meta name="description" content="候補日を並べてURLを送るだけの日程調整。×が多い日は自動で消えます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="日程調整">
+<meta property="og:title" content="日程調整 — 都合を入力してください">
+<meta property="og:description" content="候補日の○△×を入れるだけ。ログイン不要です。">
+<meta property="og:image" content="https://goshy5454.github.io/chousei/og.png">
+<meta property="og:url" content="https://goshy5454.github.io/chousei/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 28 28%22%3E%3Crect x=%222%22 y=%224%22 width=%2224%22 height=%2222%22 rx=%226%22 fill=%22%232f5bff%22/%3E%3Crect x=%222%22 y=%224%22 width=%2224%22 height=%227%22 rx=%223%22 fill=%22%2315171c%22/%3E%3Ccircle cx=%229%22 cy=%2218%22 r=%222.4%22 fill=%22white%22/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,11 +174,38 @@ details.org[open]>summary{color:var(--ink)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
+/* bulk add */
+details.bulk{margin-top:12px;background:var(--soft);border-radius:12px;padding:0 14px}
+details.bulk>summary{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.bulk[open]{padding-bottom:14px}
+details.bulk .in{background:var(--card)}
+.wds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tg{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;min-width:44px;padding:0 14px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer}
+.tg[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+/* share / decided / admin */
+.btn.lineapp{background:#06c755;color:#fff}
+.decided{margin:18px 0 0;background:var(--acc);color:#fff;border-radius:var(--r);padding:20px;display:grid;gap:12px}
+.decided small{opacity:.85;font-size:13px;font-weight:600}
+.decided b{display:block;font-size:24px;line-height:1.25}
+.decided .btn{background:#fff;color:var(--acc);justify-self:start}
+.adminbox{margin-top:18px;border:1.5px dashed var(--acc);background:var(--acc-soft);box-shadow:none}
+.adminbox h3{margin:0 0 4px;font-size:15px;color:var(--acc)}
+.adminbox p{margin:0 0 12px;font-size:13px;color:var(--sub)}
+.decide{margin-top:12px;border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;cursor:pointer;padding:6px 0;min-height:36px}
+.cand.fixed{box-shadow:inset 0 0 0 2px var(--o),var(--shadow)}
+.badge.fix{background:var(--o)}
+/* memo */
+.dsum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.dsum span{background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:6px 14px;font-size:14px}
+.dsum b{margin-left:4px}
+.mrow{font-size:14px;margin-top:6px;color:var(--sub);overflow-wrap:anywhere}
+.mrow em{font-style:normal;font-weight:600;color:var(--ink);margin-right:6px}
+.dk{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);margin:2px 4px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:520px){.wrap{padding:0 16px}.card{padding:20px}.cand{grid-template-columns:56px minmax(0,1fr);gap:12px;padding:16px}.pick button{width:44px;height:44px}.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
-<body data-init="" data-base="">
+<body data-key="" data-init="" data-base="">
 <header class="bar"><div class="wrap">
   <a class="logo" href="./" id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="4" width="24" height="22" rx="6" fill="var(--acc)"/><rect x="2" y="4" width="24" height="7" rx="3" fill="var(--ink)" opacity=".9"/><circle cx="9" cy="18" r="2.4" fill="#fff"/><circle cx="19" cy="18" r="2.4" fill="#fff" opacity=".45"/></svg>日程調整</a>
 </div></header>
@@ -192,6 +227,18 @@ details.org[open]>summary{color:var(--ink)}
         <select class="in" id="nTime" style="flex:1 1 110px;width:auto" aria-label="時刻"></select>
         <button type="button" class="btn ghost" id="bAddDate">追加</button>
       </div>
+      <details class="bulk" id="bulk">
+        <summary>期間と曜日でまとめて追加</summary>
+        <div class="row">
+          <input class="in" id="bFrom" type="date" style="flex:1 1 140px;width:auto" aria-label="開始日">
+          <span class="mut">〜</span>
+          <input class="in" id="bTo" type="date" style="flex:1 1 140px;width:auto" aria-label="終了日">
+        </div>
+        <div class="wds" id="bWds" role="group" aria-label="曜日">
+          <button type="button" class="tg" data-wd="1" aria-pressed="true">月</button><button type="button" class="tg" data-wd="2" aria-pressed="true">火</button><button type="button" class="tg" data-wd="3" aria-pressed="true">水</button><button type="button" class="tg" data-wd="4" aria-pressed="true">木</button><button type="button" class="tg" data-wd="5" aria-pressed="true">金</button><button type="button" class="tg" data-wd="6" aria-pressed="false">土</button><button type="button" class="tg" data-wd="0" aria-pressed="false">日</button>
+        </div>
+        <div class="row"><button type="button" class="btn sm" id="bBulk">まとめて追加</button><span class="mut">時刻は上で選んだものが付きます</span></div>
+      </details>
       <div class="chips" id="nChips"></div>
       <label class="f" for="nCands">または直接入力<small>1行に1つ</small></label>
       <textarea class="in" id="nCands" style="min-height:80px" placeholder="12/26(土) 19:00〜&#10;12/27(日) 18:00〜"></textarea>
@@ -212,7 +259,13 @@ details.org[open]>summary{color:var(--ink)}
     <p class="memo" id="eMemo"></p>
     <div class="row" style="justify-content:space-between;margin-top:10px">
       <div class="meta" style="margin:0"><span>回答 <b id="mResp">0</b> 人</span><span>候補 <b id="mCand">0</b> 日</span></div>
-      <button type="button" class="btn line sm" id="bCopy">リンクをコピー</button>
+      <div class="row"><a class="btn lineapp sm" id="bLine" href="#" target="_blank" rel="noopener">LINEで送る</a><button type="button" class="btn line sm" id="bCopy">リンクをコピー</button></div>
+    </div>
+    <div class="decided hide" id="decided"><div><small>この日に決まりました</small><b id="dLabel"></b></div><a class="btn sm" id="dCal" href="#" target="_blank" rel="noopener">Googleカレンダーに追加</a></div>
+    <div class="card adminbox hide" id="adminBox">
+      <h3 id="abHead">主催者モード</h3>
+      <p id="abText"></p>
+      <div class="row" id="abRow"><button type="button" class="btn sm" id="bAdminCopy">主催者用リンクをコピー</button></div>
     </div>
   </div>
 
@@ -228,7 +281,8 @@ details.org[open]>summary{color:var(--ink)}
   <div class="tablewrap hide" id="tableWrap"><table id="tbl"></table></div>
 
   <div id="cmWrap" class="hide">
-    <div class="sec"><h2>コメント</h2></div>
+    <div class="sec"><h2>みんなのメモ</h2><span class="mut">お店選びの参考に</span></div>
+    <div class="dsum" id="dsum"></div>
     <div class="comments" id="comments"></div>
   </div>
 
@@ -239,6 +293,7 @@ details.org[open]>summary{color:var(--ink)}
         <div><label class="f" for="sTh" style="margin-top:0">×の割合がこれ以上で非表示（%）</label><input class="in" id="sTh" type="number" min="1" max="100" inputmode="numeric"></div>
         <div><label class="f" for="sMin" style="margin-top:0">判定を始める回答人数</label><input class="in" id="sMin" type="number" min="1" max="100" inputmode="numeric"></div>
       </div>
+      <label class="row" style="margin-top:18px;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="sNotify" style="width:20px;height:20px;accent-color:var(--acc)">回答があったらメールで知らせる</label>
       <label class="f" for="sAdd">候補日程を追加<small>1行に1つ</small></label>
       <textarea class="in" id="sAdd" style="min-height:72px"></textarea>
       <div id="hidWrap" class="hide">
@@ -267,6 +322,12 @@ details.org[open]>summary{color:var(--ink)}
       <ul class="qa" id="aList"></ul>
       <label class="f" for="aComment">コメント<small>任意</small></label>
       <input class="in" id="aComment" maxlength="200" placeholder="遅れて参加します、など">
+      <label class="f" for="aPlace">都合のいい場所<small>任意</small></label>
+      <input class="in" id="aPlace" maxlength="100" placeholder="例：名古屋駅周辺、多治見駅近く">
+      <label class="f" for="aFood">食べ物のアレルギー・好きなもの<small>任意</small></label>
+      <textarea class="in" id="aFood" maxlength="300" style="min-height:72px" placeholder="例：えびアレルギー／焼肉が好き"></textarea>
+      <label class="f">お酒<small>複数選べます</small></label>
+      <div class="wds" id="aDrinks" role="group" aria-label="お酒"><button type="button" class="tg" data-dk="lots" aria-pressed="false">好き（飲み放題）</button><button type="button" class="tg" data-dk="some" aria-pressed="false">嗜む程度（1・2杯）</button><button type="button" class="tg" data-dk="none" aria-pressed="false">飲まない</button></div>
     </div>
     <div class="sh-foot">
       <button type="button" class="btn danger sm hide" id="bDelAns">削除</button>
@@ -286,12 +347,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const SYM={o:'○',t:'△',x:'×'};
 const WD='日月火水木金土';
 const AV=['#2f5bff','#14a06f','#e09a14','#e0524c','#7a5af8','#0ea5b7','#d9467a','#5b6472'];
-const RKEY='chousei-recent';
+const RKEY='chousei-recent',KKEY='chousei-keys';
+const DK={lots:'好き（飲み放題）',some:'嗜む程度（1・2杯）',none:'飲まない'};
 const API=window.CHOUSEI_API||'';
 const GAS=!!(window.google&&google.script&&google.script.run);
 const BASE=document.body.dataset.base&&!/^<!--/.test(document.body.dataset.base)?document.body.dataset.base:location.origin+location.pathname;
 
-let evId=null,ev=null,answers=[],editing=null,draft=null,poll=null,busy=false,view='cards',chips=[];
+let adminKey='',evId=null,ev=null,answers=[],editing=null,draft=null,poll=null,busy=false,view='cards',chips=[];
 
 const status=(t,info)=>{const s=$('status');s.textContent=t||'';s.classList.toggle('hide',!t);s.classList.toggle('info',!!info)};
 const errMsg=e=>(e&&e.message)||String(e);
@@ -310,6 +372,9 @@ function api(fn,...args){
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}};
 const remember=(id,title)=>{try{const l=recent().filter(x=>x.id!==id);l.unshift({id,title});localStorage.setItem(RKEY,JSON.stringify(l.slice(0,20)))}catch(e){}};
 const forget=id=>{try{localStorage.setItem(RKEY,JSON.stringify(recent().filter(x=>x.id!==id)))}catch(e){}};
+const keys=()=>{try{return JSON.parse(localStorage.getItem(KKEY))||{}}catch(e){return{}}};
+const setKey=(id,k)=>{try{const m=keys();if(k)m[id]=k;else delete m[id];localStorage.setItem(KKEY,JSON.stringify(m))}catch(e){}};
+const isAdmin=()=>!!ev&&(!ev.hasAdmin||!!adminKey);
 
 /* ---------- 日付ラベル ---------- */
 function parse(l){
@@ -324,6 +389,25 @@ function dateBox(c){
   if(!p)return `<div class="date"><span class="any">候補</span></div>`;
   return `<div class="date"><span class="mo">${p.mo}月</span><span class="d">${p.d}</span><span class="wd ${p.wd==='土'?'sat':p.wd==='日'?'sun':''}">${p.wd}</span></div>`;
 }
+function calUrl(c){
+  const p=parse(c.label);if(!p)return '';
+  const ref=new Date(ev.createdAt||Date.now());let y=ref.getFullYear();
+  const m=/^(\d{4})[\/-]/.exec(c.label);
+  if(m)y=+m[1];else if(new Date(y,p.mo-1,p.d)<new Date(ref.getFullYear(),ref.getMonth(),ref.getDate()-60))y++;
+  const pad=n=>String(n).padStart(2,'0'),ymd=(d)=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+  const ts=[...p.rest.matchAll(/(\d{1,2}):(\d{2})/g)];
+  let dates;
+  if(ts.length){
+    const s=new Date(y,p.mo-1,p.d,+ts[0][1],+ts[0][2]);
+    const e=ts[1]?new Date(y,p.mo-1,p.d,+ts[1][1],+ts[1][2]):new Date(s.getTime()+2*3600e3);
+    if(e<=s)e.setDate(e.getDate()+1);
+    const f=d=>ymd(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+    dates=f(s)+'/'+f(e);
+  }else{const s=new Date(y,p.mo-1,p.d),e=new Date(y,p.mo-1,p.d+1);dates=ymd(s)+'/'+ymd(e)}
+  const q=new URLSearchParams({action:'TEMPLATE',text:ev.title||'',dates,details:(ev.memo?ev.memo+'\n\n':'')+shareUrl(),ctz:'Asia/Tokyo'});
+  return 'https://calendar.google.com/calendar/render?'+q.toString();
+}
+const shareUrl=()=>BASE+'?e='+ev.id;
 function timeText(c){const p=parse(c.label);return p?(p.rest||'終日'):c.label}
 function shortLabel(c){const p=parse(c.label);return p?`${p.mo}/${p.d}(${p.wd})`:c.label}
 
@@ -362,6 +446,7 @@ function showHome(){
   renderChips();
 }
 async function openEvent(id){
+  adminKey=keys()[id]||'';
   evId=id;ev=null;answers=[];closeSheet();status('');
   $('vHome').classList.add('hide');$('vEvent').classList.remove('hide');
   $('loading').classList.remove('hide');$('cards').innerHTML='';$('tableWrap').classList.add('hide');
@@ -390,28 +475,49 @@ function renderEvent(){
   const st=stats(),act=st.filter(c=>!c.ex),hid=st.filter(c=>c.ex);
   $('mResp').textContent=answers.length;$('mCand').textContent=act.length;
   const best=pickBest(act);
+  const admin=isAdmin(),fixed=st.find(c=>c.id===ev.decided);
+  // 決定
+  $('decided').classList.toggle('hide',!fixed);
+  if(fixed){$('dLabel').textContent=fixed.label;const u=calUrl(fixed);$('dCal').classList.toggle('hide',!u);if(u)$('dCal').href=u}
+  // LINE
+  $('bLine').href='https://line.me/R/msg/text/?'+encodeURIComponent(`「${ev.title}」の日程調整です。都合を入力してください。\n${shareUrl()}`);
+  // 主催者
+  $('adminBox').classList.toggle('hide',!admin);
+  $('org').classList.toggle('hide',!admin);
+  if(admin){
+    if(ev.hasAdmin){$('abHead').textContent='主催者モード';$('abText').textContent='この端末では、日程の決定・設定の変更・削除ができます。別の端末で主催者として開くときは、主催者用リンクを使ってください。参加者には送らないでください。';$('bAdminCopy').textContent='主催者用リンクをコピー'}
+    else{$('abHead').textContent='主催者リンクがまだありません';$('abText').textContent='今はURLを知っている人なら誰でも設定や削除ができます。主催者リンクを発行すると、この端末と主催者用リンクからだけ変更できるようになります。';$('bAdminCopy').textContent='主催者リンクを発行する'}
+  }
   // cards
   $('cards').classList.toggle('hide',view!=='cards');
   $('tableWrap').classList.toggle('hide',view!=='table');
   $('cards').innerHTML=act.length?act.map(c=>{
     const n=c.n||1,who=['o','t','x'].flatMap(k=>answers.filter(a=>a.marks&&a.marks[c.id]===k).map(a=>`<span class="p ${k}" data-a="${esc(a.id)}"><i>${SYM[k]}</i>${esc(a.name)}</span>`)).join('');
-    return `<article class="cand${c===best?' best':''}">${dateBox(c)}<div>
-      <div class="ctop"><span class="ctime">${esc(timeText(c))}</span>${c===best?'<span class="badge">いちばん集まれる</span>':''}</div>
+    return `<article class="cand${c===fixed?' fixed':c===best&&!fixed?' best':''}">${dateBox(c)}<div>
+      <div class="ctop"><span class="ctime">${esc(timeText(c))}</span>${c===fixed?'<span class="badge fix">決定</span>':c===best&&!fixed?'<span class="badge">いちばん集まれる</span>':''}</div>
       <div class="meter" aria-hidden="true">${c.o?`<i class="o" style="width:${c.o/n*100}%"></i>`:''}${c.t?`<i class="t" style="width:${c.t/n*100}%"></i>`:''}${c.x?`<i class="x" style="width:${c.x/n*100}%"></i>`:''}</div>
       <div class="counts"><span class="o">○<b>${c.o}</b></span><span class="t">△<b>${c.t}</b></span><span class="x">×<b>${c.x}</b></span></div>
       ${who?`<div class="who">${who}</div>`:''}
+      ${admin?`<button type="button" class="decide" data-fix="${c===fixed?'':esc(c.id)}">${c===fixed?'決定を取り消す':'この日に決定する'}</button>`:''}
     </div></article>`}).join(''):'<div class="empty">表示できる候補日がありません。</div>';
   // table
   $('tbl').innerHTML=`<thead><tr><th>日程</th><th>○</th><th>△</th><th>×</th>${answers.map(a=>`<th><button type="button" class="nm" data-edit="${esc(a.id)}" title="${esc(a.name)}さんの回答を編集">${esc(a.name)}</button></th>`).join('')}</tr></thead><tbody>${
     act.map(c=>`<tr class="${c===best?'best':''}"><td><b>${esc(shortLabel(c))}</b> <span class="mut">${esc(parse(c.label)?parse(c.label).rest:'')}</span></td><td class="num" style="color:var(--o)">${c.o}</td><td class="num" style="color:var(--t)">${c.t}</td><td class="num" style="color:var(--x)">${c.x}</td>${
       answers.map(a=>{const m=a.marks&&a.marks[c.id];return `<td>${m?`<span class="mk ${m}">${SYM[m]}</span>`:'<span style="color:var(--faint)">–</span>'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
   // comments
-  const cms=answers.filter(a=>a.comment);
+  const cms=answers.filter(a=>a.comment||a.place||a.food||(a.drinks&&a.drinks.length));
   $('cmWrap').classList.toggle('hide',!cms.length);
-  $('comments').innerHTML=cms.map(a=>`<div class="cm"><span class="av" style="background:${avColor(a.name)}">${esc([...String(a.name)][0]||'?')}</span><div><b>${esc(a.name)}</b><p>${esc(a.comment)}</p></div></div>`).join('');
+  const dc={lots:0,some:0,none:0};answers.forEach(a=>(a.drinks||[]).forEach(d=>{if(d in dc)dc[d]++}));
+  $('dsum').innerHTML=dc.lots+dc.some+dc.none?Object.keys(DK).map(k=>`<span>${DK[k]}<b>${dc[k]}人</b></span>`).join(''):'';
+  $('comments').innerHTML=cms.map(a=>`<div class="cm"><span class="av" style="background:${avColor(a.name)}">${esc([...String(a.name)][0]||'?')}</span><div style="flex:1"><b>${esc(a.name)}</b>${
+    a.comment?`<p>${esc(a.comment)}</p>`:''}${
+    a.place?`<div class="mrow"><em>場所</em>${esc(a.place)}</div>`:''}${
+    a.food?`<div class="mrow"><em>食べ物</em>${esc(a.food)}</div>`:''}${
+    a.drinks&&a.drinks.length?`<div class="mrow"><em>お酒</em>${a.drinks.filter(d=>DK[d]).map(d=>`<span class="dk">${DK[d]}</span>`).join('')}</div>`:''}</div></div>`).join('');
   // organizer
   if(document.activeElement!==$('sTh'))$('sTh').value=+ev.threshold||80;
   if(document.activeElement!==$('sMin'))$('sMin').value=+ev.minResp||4;
+  $('sNotify').checked=ev.notify!==false;
   $('hidWrap').classList.toggle('hide',!hid.length);
   $('hidList').innerHTML=hid.map(c=>`<li>${esc(c.label)}（×${c.x}/${c.n}人）</li>`).join('');
 }
@@ -427,10 +533,11 @@ document.querySelector('.tabs').addEventListener('click',e=>{
 function openSheet(id){
   editing=id;
   const a=answers.find(x=>x.id===id);
-  draft=a?{name:a.name||'',comment:a.comment||'',marks:Object.assign({},a.marks||{})}:{name:'',comment:'',marks:{}};
+  draft=a?{name:a.name||'',comment:a.comment||'',marks:Object.assign({},a.marks||{}),place:a.place||'',food:a.food||'',drinks:(a.drinks||[]).slice()}:{name:'',comment:'',marks:{},place:'',food:'',drinks:[]};
   $('fHead').textContent=a?`${a.name}さんの回答を編集`:'出欠を入力';
   $('bDelAns').classList.toggle('hide',!a);
-  $('aName').value=draft.name;$('aComment').value=draft.comment;
+  $('aName').value=draft.name;$('aComment').value=draft.comment;$('aPlace').value=draft.place;$('aFood').value=draft.food;
+  document.querySelectorAll('#aDrinks [data-dk]').forEach(b=>b.setAttribute('aria-pressed',draft.drinks.includes(b.dataset.dk)));
   drawPicks();
   $('veil').classList.add('on');$('veil').setAttribute('aria-hidden','false');
   document.body.style.overflow='hidden';
@@ -462,6 +569,14 @@ $('aAll').addEventListener('change',e=>{
 });
 $('aName').oninput=e=>{if(draft)draft.name=e.target.value};
 $('aComment').oninput=e=>{if(draft)draft.comment=e.target.value};
+$('aPlace').oninput=e=>{if(draft)draft.place=e.target.value};
+$('aFood').oninput=e=>{if(draft)draft.food=e.target.value};
+$('aDrinks').addEventListener('click',e=>{
+  const b=e.target.closest('[data-dk]');if(!b||!draft)return;
+  const k=b.dataset.dk,i=draft.drinks.indexOf(k);
+  if(i<0)draft.drinks.push(k);else draft.drinks.splice(i,1);
+  b.setAttribute('aria-pressed',i<0);
+});
 $('fAns').onsubmit=async e=>{
   e.preventDefault();if(!draft)return;
   if(!draft.name.trim()){$('aName').focus();toast('お名前を入れてください');return}
@@ -489,22 +604,41 @@ $('bSet').onclick=async()=>{
   if(!ev)return;
   const add=$('sAdd').value.split('\n').map(s=>s.trim()).filter(Boolean);
   busy=true;$('bSet').disabled=true;
-  try{apply(await api('saveSettings',evId,{threshold:$('sTh').value,minResp:$('sMin').value,addCands:add}));$('sAdd').value='';toast('設定を保存しました')}
+  try{apply(await api('saveSettings',evId,adminKey,{threshold:$('sTh').value,minResp:$('sMin').value,notify:$('sNotify').checked,addCands:add}));$('sAdd').value='';toast('設定を保存しました')}
   catch(err){toast('保存できませんでした：'+errMsg(err))}
   busy=false;$('bSet').disabled=false;
 };
-$('bDelEv').onclick=twoStep($('bDelEv'),async()=>{await api('deleteEvent',evId);forget(evId);go('',true);toast('イベントを削除しました')});
+$('bDelEv').onclick=twoStep($('bDelEv'),async()=>{await api('deleteEvent',evId,adminKey);forget(evId);setKey(evId,'');go('',true);toast('イベントを削除しました')});
+
+/* ---------- 決定・主催者 ---------- */
+$('cards').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-fix]');if(!b)return;
+  busy=true;b.disabled=true;
+  try{apply(await api('decideEvent',evId,adminKey,b.dataset.fix));toast(b.dataset.fix?'日程を決定しました':'決定を取り消しました');if(b.dataset.fix)scrollTo({top:0,behavior:'smooth'})}
+  catch(err){toast('変更できませんでした：'+errMsg(err))}
+  busy=false;
+});
+async function copyText(t,msg){
+  try{await navigator.clipboard.writeText(t);toast(msg)}
+  catch(e){
+    const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+    a.remove();toast(ok?msg:'コピーできませんでした：'+t);
+  }
+}
+$('bAdminCopy').onclick=async()=>{
+  if(!ev)return;
+  if(!ev.hasAdmin){
+    try{const r=await api('claimAdmin',evId);adminKey=r.adminKey;setKey(evId,adminKey);await refresh(false);toast('主催者リンクを発行しました')}
+    catch(err){toast('発行できませんでした：'+errMsg(err))}
+    return;
+  }
+  copyText(BASE+'?e='+ev.id+'&admin='+adminKey,'主催者用リンクをコピーしました');
+};
 
 /* ---------- 共有 ---------- */
 $('bCopy').onclick=async()=>{
-  if(!ev)return;
-  const url=BASE+'?e='+ev.id;
-  try{await navigator.clipboard.writeText(url);toast('リンクをコピーしました')}
-  catch(e){
-    const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
-    let ok=false;try{ok=document.execCommand('copy')}catch(_){}
-    t.remove();toast(ok?'リンクをコピーしました':'コピーできませんでした：'+url);
-  }
+  if(ev)copyText(shareUrl(),'リンクをコピーしました');
 };
 
 /* ---------- 作成 ---------- */
@@ -521,6 +655,23 @@ $('bAddDate').onclick=()=>{
   if(!chips.includes(line))chips.push(line);
   renderChips();
 };
+$('bWds').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$('bBulk').onclick=()=>{
+  const f=$('bFrom').value,t=$('bTo').value;
+  if(!f){$('bFrom').focus();return}if(!t){$('bTo').focus();return}
+  const wds=new Set([...document.querySelectorAll('#bWds [aria-pressed=true]')].map(b=>+b.dataset.wd));
+  if(!wds.size){toast('曜日を1つ以上選んでください');return}
+  const a=f.split('-').map(Number),z=t.split('-').map(Number);
+  const d=new Date(a[0],a[1]-1,a[2]),end=new Date(z[0],z[1]-1,z[2]);
+  if(end<d){toast('終了日を開始日より後にしてください');return}
+  const tm=$('nTime').value;let n=0;
+  for(;d<=end&&n<200;d.setDate(d.getDate()+1)){
+    if(!wds.has(d.getDay()))continue;
+    const line=`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})${tm?' '+tm+'〜':''}`;
+    if(!chips.includes(line)){chips.push(line);n++}
+  }
+  renderChips();toast(n?`${n}件の候補日を追加しました`:'追加できる日がありませんでした');
+};
 $('fNew').onsubmit=async e=>{
   e.preventDefault();
   const title=$('nTitle').value.trim();
@@ -529,7 +680,8 @@ $('fNew').onsubmit=async e=>{
   if(!cands.length){$('nDate').focus();toast('候補日程を1つ以上入れてください');return}
   $('bCreate').disabled=true;$('bCreate').textContent='作成中…';
   try{
-    const r=await api('createEvent',{title,memo:$('nMemo').value.trim(),cands});
+    const r=await api('createEvent',{title,memo:$('nMemo').value.trim(),cands,pageUrl:BASE});
+    setKey(r.id,r.adminKey);
     $('fNew').reset();chips=[];renderChips();go(r.id,true);
   }catch(err){toast('作成できませんでした：'+errMsg(err))}
   $('bCreate').disabled=false;$('bCreate').textContent='イベントを作成';
@@ -541,8 +693,11 @@ $('logo').addEventListener('click',e=>{e.preventDefault();go('',true)});
 $('evList').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go,true)}});
 if(GAS&&google.script.history)google.script.history.setChangeHandler(e=>go((e.location&&e.location.parameter&&e.location.parameter.e)||'',false));
 else addEventListener('popstate',()=>go(new URLSearchParams(location.search).get('e')||'',false));
+const qs=new URLSearchParams(location.search),kInit=document.body.dataset.key&&!/^<!--/.test(document.body.dataset.key)?document.body.dataset.key:qs.get('admin');
 const init=document.body.dataset.init;
-go(init&&!/^<!--/.test(init)?init:(new URLSearchParams(location.search).get('e')||''),false);
+const firstId=init&&!/^<!--/.test(init)?init:(qs.get('e')||'');
+if(firstId&&kInit&&/^[a-z0-9]{16,64}$/.test(kInit)){setKey(firstId,kInit);if(!GAS)history.replaceState(null,'','?e='+encodeURIComponent(firstId))}
+go(firstId,false);
 }
 </script>
 </body>
