@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f6;--card:#fff;--ink:#15171c;--sub:#5d636e;--faint:#9aa0aa;--line:#e5e7eb;--soft:#f7f8fa;
+  --acc:#2f5bff;--acc-soft:#edf1ff;
+  --o:#14a06f;--o-soft:#e7f6f0;--t:#e09a14;--t-soft:#fdf4e3;--x:#e0524c;--x-soft:#fdeceb;
+  --sat:#2f5bff;--sun:#e0524c;
+  --r:16px;--shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--card:#171a20;--ink:#eef0f3;--sub:#a3a9b4;--faint:#6b717c;--line:#262a33;--soft:#1d2129;
+  --acc:#7c98ff;--acc-soft:#1f2740;--o:#3fcf98;--o-soft:#12291f;--t:#f2b544;--t-soft:#2c2412;--x:#ff7b75;--x-soft:#2e1817;
+  --sat:#7c98ff;--sun:#ff7b75;--shadow:none}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+.hide{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.logo svg{width:28px;height:28px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn.danger{background:transparent;color:var(--x);box-shadow:inset 0 0 0 1px var(--line)}
+.link{background:none;border:0;padding:8px 0;color:var(--sub);cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;gap:6px;align-items:center;min-height:44px}
+.link:hover{color:var(--ink)}
+/* cards & inputs */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:24px}
+@media(prefers-color-scheme:dark){.card{box-shadow:inset 0 0 0 1px var(--line)}}
+label.f{display:block;font-size:14px;font-weight:600;margin:18px 0 8px}
+label.f small{font-weight:400;color:var(--faint);margin-left:6px}
+.in{width:100%;font-size:16px;background:var(--soft);border:1px solid transparent;border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s}
+.in:focus{outline:none;border-color:var(--acc);background:var(--card)}
+textarea.in{min-height:110px;resize:vertical;line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mut{color:var(--sub);font-size:14px}
+.msg{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--x-soft);color:var(--x);font-size:14px}
+.msg.info{background:var(--acc-soft);color:var(--acc)}
+/* home */
+.hero{padding:36px 0 24px}
+.hero h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--sub);font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:14px;font-weight:500}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;width:24px;height:24px;border-radius:50%;line-height:1}
+.recent{list-style:none;margin:0;padding:0}
+.recent a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.recent li:first-child a{border-top:0}
+.recent a span{color:var(--faint)}
+.recent a:hover b{color:var(--acc)}
+.stack{display:grid;gap:16px;padding-bottom:60px}
+/* event head */
+.ehead{padding:28px 0 8px}
+.ehead h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:4px 0 8px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.memo{white-space:pre-wrap;color:var(--sub);margin:0 0 4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--sub);font-size:14px;margin-top:10px}
+.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.share{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:var(--shadow);margin:18px 0 6px}
+.share input{flex:1;border:0;background:none;font-size:14px;color:var(--sub);padding:8px 0;outline:none;text-overflow:ellipsis}
+.tabs{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:none;border-radius:999px;padding:0 16px;min-height:36px;font-size:14px;font-weight:500;color:var(--sub);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px}
+.sec h2{font-size:18px;margin:0;font-weight:700}
+/* candidate cards */
+.cands{display:grid;gap:12px}
+.cand{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;position:relative}
+@media(prefers-color-scheme:dark){.cand{box-shadow:inset 0 0 0 1px var(--line)}}
+.cand.best{box-shadow:inset 0 0 0 2px var(--acc),var(--shadow)}
+.date{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--soft);border-radius:12px;padding:8px 0;align-self:start;min-height:72px}
+.date .mo{font-size:12px;color:var(--sub);line-height:1.2}
+.date .d{font:700 26px/1.1 Inter,sans-serif;letter-spacing:-.02em}
+.date .wd{font-size:12px;font-weight:600;color:var(--sub)}
+.date .wd.sat{color:var(--sat)}.date .wd.sun{color:var(--sun)}
+.date .any{font-size:12px;color:var(--sub);font-weight:600}
+.ctop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:28px}
+.ctime{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.badge{font-size:12px;font-weight:600;color:#fff;background:var(--acc);border-radius:999px;padding:3px 10px}
+.meter{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft);margin:12px 0 10px;gap:2px}
+.meter i{display:block;height:100%;border-radius:99px}
+.meter .o{background:var(--o)}.meter .t{background:var(--t)}.meter .x{background:var(--x)}
+.counts{display:flex;gap:14px;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.counts b{font-weight:600;margin-left:3px}
+.counts .o b{color:var(--o)}.counts .t b{color:var(--t)}.counts .x b{color:var(--x)}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.p{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--soft)}
+.p i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.p.o i{background:var(--o)}.p.t i{background:var(--t)}.p.x i{background:var(--x)}
+/* table */
+.tablewrap{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{padding:12px 14px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-size:12px;font-weight:600;color:var(--sub);background:var(--soft)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit;z-index:1}
+tbody tr{background:var(--card)}
+tbody tr.best{background:var(--acc-soft)}
+thead tr{background:var(--soft)}
+.nm{border:0;background:none;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer;padding:6px 8px;border-radius:8px;max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.nm:hover{background:var(--card)}
+.mk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;font-weight:700}
+.mk.o{background:var(--o-soft);color:var(--o)}.mk.t{background:var(--t-soft);color:var(--t)}.mk.x{background:var(--x-soft);color:var(--x)}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+/* comments */
+.comments{display:grid;gap:10px}
+.cm{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.cm b{font-size:14px}.cm p{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+.empty{text-align:center;padding:36px 20px;color:var(--sub);background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+/* organizer */
+details.org{margin:36px 0 0}
+details.org>summary{list-style:none;cursor:pointer;color:var(--sub);font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+details.org>summary::-webkit-details-marker{display:none}
+details.org[open]>summary{color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hidden-list{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--sub)}
+.hidden-list li{padding:6px 0;border-top:1px solid var(--line)}
+/* sticky cta */
+.cta{position:sticky;bottom:0;z-index:15;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.cta .btn{width:100%;min-height:54px;font-size:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
+/* sheet */
+.veil{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+.veil.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s}
+.sheet{background:var(--card);width:100%;max-width:600px;max-height:92vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;transform:translateY(24px);transition:transform .25s}
+.veil.on .sheet{transform:none}
+@media(min-width:700px){.veil{align-items:center}.sheet{border-radius:24px;max-height:86vh}}
+.sh-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px}
+.sh-head h2{margin:0;font-size:19px}
+.x-btn{border:0;background:var(--soft);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:18px;color:var(--sub)}
+.sh-body{overflow:auto;padding:0 20px 8px;flex:1}
+.sh-foot{display:flex;gap:10px;align-items:center;padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sh-foot .btn.save{flex:1}
+.qa{list-style:none;margin:0;padding:0}
+.qa li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.qa li:first-child{border-top:0}
+.qa .lbl{display:flex;flex-direction:column;line-height:1.35}
+.qa .lbl b{font-size:15px;font-weight:600}
+.qa .lbl span{font-size:13px;color:var(--sub)}
+.pick{display:flex;gap:6px;flex:none}
+.pick button{width:48px;height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:18px;font-weight:700;cursor:pointer;color:var(--faint);transition:all .12s}
+.pick button.o[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}
+.pick button.t[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+.pick button.x[aria-pressed=true]{background:var(--x);border-color:var(--x);color:#fff}
+.all{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--sub);margin:4px 0 2px}
+.all button{border:0;background:var(--soft);border-radius:999px;padding:0 12px;min-height:32px;font-size:13px;cursor:pointer;color:var(--sub)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:all .25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:520px){.wrap{padding:0 16px}.card{padding:20px}.cand{grid-template-columns:56px minmax(0,1fr);gap:12px;padding:16px}.pick button{width:44px;height:44px}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-init="<?= initialEvent ?>" data-base="<?= baseUrl ?>">
+<header class="bar"><div class="wrap">
+  <a class="logo" href="<?= baseUrl ?>" id="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="4" width="24" height="22" rx="6" fill="var(--acc)"/><rect x="2" y="4" width="24" height="7" rx="3" fill="var(--ink)" opacity=".9"/><circle cx="9" cy="18" r="2.4" fill="#fff"/><circle cx="19" cy="18" r="2.4" fill="#fff" opacity=".45"/></svg>日程調整</a>
+</div></header>
+
+<main class="wrap">
+<div id="status" class="msg hide" role="status"></div>
+
+<!-- ================= HOME ================= -->
+<section id="vHome" class="hide">
+  <div class="hero">
+    <h1>みんなの都合を、<br>すっきり集める。</h1>
+    <p>候補日を並べてURLを送るだけ。ほとんどの人が来られない日は自動で消えて、決めやすい日だけが残ります。</p>
+  </div>
+  <div class="stack">
+    <form class="card" id="fNew" novalidate>
+      <label class="f" for="nTitle" style="margin-top:0">イベント名</label>
+      <input class="in" id="nTitle" maxlength="100" placeholder="例：年末の打ち上げ" autocomplete="off">
+      <label class="f" for="nMemo">メモ<small>任意</small></label>
+      <textarea class="in" id="nMemo" style="min-height:72px" maxlength="1000" placeholder="場所・会費など"></textarea>
+      <label class="f" for="nDate">候補日程</label>
+      <div class="row">
+        <input class="in" id="nDate" type="date" style="flex:1 1 150px;width:auto" aria-label="日付">
+        <input class="in" id="nTime" type="time" style="flex:1 1 110px;width:auto" aria-label="時刻（任意）">
+        <button type="button" class="btn ghost" id="bAddDate">追加</button>
+      </div>
+      <div class="chips" id="nChips"></div>
+      <label class="f" for="nCands">または直接入力<small>1行に1つ</small></label>
+      <textarea class="in" id="nCands" style="min-height:80px" placeholder="12/26(土) 19:00〜&#10;12/27(日) 18:00〜"></textarea>
+      <div style="margin-top:24px"><button class="btn" id="bCreate" style="width:100%">イベントを作成</button></div>
+    </form>
+    <div class="card" id="recentCard">
+      <h2 style="font-size:16px;margin:0 0 6px">最近ひらいたイベント</h2>
+      <ul class="recent" id="evList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVENT ================= -->
+<section id="vEvent" class="hide">
+  <div class="ehead">
+    <button type="button" class="link" id="toHome">← 新しいイベントを作る</button>
+    <h1 id="eTitle"></h1>
+    <p class="memo" id="eMemo"></p>
+    <div class="meta"><span>回答 <b id="mResp">0</b> 人</span><span>候補 <b id="mCand">0</b> 日</span></div>
+    <div class="share">
+      <input id="shareUrl" readonly aria-label="このイベントのURL">
+      <button type="button" class="btn sm" id="bCopy">URLをコピー</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>候補日</h2>
+    <div class="tabs" role="group" aria-label="表示切り替え">
+      <button type="button" data-view="cards" aria-pressed="true">カード</button>
+      <button type="button" data-view="table" aria-pressed="false">表</button>
+    </div>
+  </div>
+  <div id="loading" class="skel"></div>
+  <div class="cands" id="cards"></div>
+  <div class="tablewrap hide" id="tableWrap"><table id="tbl"></table></div>
+
+  <div id="cmWrap" class="hide">
+    <div class="sec"><h2>コメント</h2></div>
+    <div class="comments" id="comments"></div>
+  </div>
+
+  <details class="org" id="org">
+    <summary>⚙︎ 主催者向けの設定</summary>
+    <div class="card" style="margin-top:8px">
+      <div class="two">
+        <div><label class="f" for="sTh" style="margin-top:0">×の割合がこれ以上で非表示（%）</label><input class="in" id="sTh" type="number" min="1" max="100" inputmode="numeric"></div>
+        <div><label class="f" for="sMin" style="margin-top:0">判定を始める回答人数</label><input class="in" id="sMin" type="number" min="1" max="100" inputmode="numeric"></div>
+      </div>
+      <label class="f" for="sAdd">候補日程を追加<small>1行に1つ</small></label>
+      <textarea class="in" id="sAdd" style="min-height:72px"></textarea>
+      <div id="hidWrap" class="hide">
+        <label class="f">自動で非表示になった候補</label>
+        <ul class="hidden-list" id="hidList"></ul>
+      </div>
+      <div class="row" style="margin-top:20px;justify-content:space-between">
+        <button type="button" class="btn" id="bSet">保存</button>
+        <button type="button" class="btn danger sm" id="bDelEv">イベントを削除</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="cta"><button type="button" class="btn" id="bAnswer">出欠を入力する</button></div>
+</section>
+</main>
+
+<!-- ================= ANSWER SHEET ================= -->
+<div class="veil" id="veil" aria-hidden="true">
+  <form class="sheet" id="fAns" role="dialog" aria-modal="true" aria-labelledby="fHead" novalidate>
+    <div class="sh-head"><h2 id="fHead">出欠を入力</h2><button type="button" class="x-btn" id="bClose" aria-label="閉じる">✕</button></div>
+    <div class="sh-body">
+      <label class="f" for="aName" style="margin-top:6px">お名前</label>
+      <input class="in" id="aName" maxlength="40" autocomplete="name" placeholder="例：山田">
+      <div class="all"><span>まとめて</span><button type="button" data-all="o">全部○</button><button type="button" data-all="">クリア</button></div>
+      <ul class="qa" id="aList"></ul>
+      <label class="f" for="aComment">コメント<small>任意</small></label>
+      <input class="in" id="aComment" maxlength="200" placeholder="遅れて参加します、など">
+    </div>
+    <div class="sh-foot">
+      <button type="button" class="btn danger sm hide" id="bDelAns">削除</button>
+      <button class="btn save" id="bSave">回答を保存</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYM={o:'○',t:'△',x:'×'};
+const WD='日月火水木金土';
+const AV=['#2f5bff','#14a06f','#e09a14','#e0524c','#7a5af8','#0ea5b7','#d9467a','#5b6472'];
+const RKEY='chousei-recent';
+const API=window.CHOUSEI_API||'';
+const GAS=!!(window.google&&google.script&&google.script.run);
+const BASE=document.body.dataset.base&&!/^<!--/.test(document.body.dataset.base)?document.body.dataset.base:location.origin+location.pathname;
+
+let evId=null,ev=null,answers=[],editing=null,draft=null,poll=null,busy=false,view='cards',chips=[];
+
+const status=(t,info)=>{const s=$('status');s.textContent=t||'';s.classList.toggle('hide',!t);s.classList.toggle('info',!!info)};
+const errMsg=e=>(e&&e.message)||String(e);
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* ---------- サーバー ---------- */
+function api(fn,...args){
+  if(GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(r=>res(r?JSON.parse(r):r)).withFailureHandler(rej)[fn](...args));
+  if(!API)return Promise.reject(new Error('サーバーのURLが設定されていません'));
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
+    .then(r=>{if(!r.ok)throw new Error('通信エラー（'+r.status+'）');return r.json()})
+    .then(j=>{if(!j.ok)throw new Error(j.error||'エラー');return j.data});
+}
+
+/* ---------- 最近のイベント ---------- */
+const recent=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}};
+const remember=(id,title)=>{try{const l=recent().filter(x=>x.id!==id);l.unshift({id,title});localStorage.setItem(RKEY,JSON.stringify(l.slice(0,20)))}catch(e){}};
+const forget=id=>{try{localStorage.setItem(RKEY,JSON.stringify(recent().filter(x=>x.id!==id)))}catch(e){}};
+
+/* ---------- 日付ラベル ---------- */
+function parse(l){
+  const m=/^\s*(?:(\d{4})[\/-])?(\d{1,2})[\/-](\d{1,2})\s*(?:[(（]\s*([日月火水木金土])\s*[)）])?\s*(.*)$/.exec(l||'');
+  if(!m)return null;
+  let wd=m[4]||'';
+  if(!wd){const now=new Date(),y=m[1]?+m[1]:now.getFullYear();let d=new Date(y,+m[2]-1,+m[3]);if(!m[1]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-60))d=new Date(y+1,+m[2]-1,+m[3]);wd=WD[d.getDay()]}
+  return{mo:+m[2],d:+m[3],wd,rest:m[5].trim()};
+}
+function dateBox(c){
+  const p=parse(c.label);
+  if(!p)return `<div class="date"><span class="any">候補</span></div>`;
+  return `<div class="date"><span class="mo">${p.mo}月</span><span class="d">${p.d}</span><span class="wd ${p.wd==='土'?'sat':p.wd==='日'?'sun':''}">${p.wd}</span></div>`;
+}
+function timeText(c){const p=parse(c.label);return p?(p.rest||'終日'):c.label}
+function shortLabel(c){const p=parse(c.label);return p?`${p.mo}/${p.d}(${p.wd})`:c.label}
+
+/* ---------- 集計 ---------- */
+function stats(){
+  const th=+ev.threshold||80,min=+ev.minResp||4;
+  return (ev.cands||[]).map(c=>{
+    let o=0,t=0,x=0;
+    for(const a of answers){const m=a.marks&&a.marks[c.id];if(m==='o')o++;else if(m==='t')t++;else if(m==='x')x++}
+    const n=o+t+x;
+    return Object.assign({},c,{o,t,x,n,ex:n>=min&&x/n*100>=th});
+  });
+}
+function pickBest(list){
+  let b=null;
+  for(const c of list){if(!c.o)continue;if(!b||c.o>b.o||(c.o===b.o&&(c.x<b.x||(c.x===b.x&&c.t>b.t))))b=c}
+  return b;
+}
+const avColor=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return AV[h%AV.length]};
+
+/* ---------- 画面遷移 ---------- */
+function go(id,push){
+  if(push){
+    if(GAS&&google.script.history)google.script.history.push(null,id?{e:id}:{},'');
+    else if(!GAS)history.pushState(null,'',id?'?e='+encodeURIComponent(id):location.pathname);
+  }
+  if(id)openEvent(id);else showHome();
+}
+function showHome(){
+  evId=null;ev=null;answers=[];closeSheet();clearInterval(poll);status('');
+  $('vEvent').classList.add('hide');$('vHome').classList.remove('hide');
+  document.title='日程調整';
+  const l=recent();
+  $('recentCard').classList.toggle('hide',!l.length);
+  $('evList').innerHTML=l.map(e=>`<li><a href="${esc(BASE)}?e=${esc(e.id)}" data-go="${esc(e.id)}"><b>${esc(e.title)}</b><span>›</span></a></li>`).join('');
+  renderChips();
+}
+async function openEvent(id){
+  evId=id;ev=null;answers=[];closeSheet();status('');
+  $('vHome').classList.add('hide');$('vEvent').classList.remove('hide');
+  $('loading').classList.remove('hide');$('cards').innerHTML='';$('tableWrap').classList.add('hide');
+  $('eTitle').textContent='';$('eMemo').textContent='';
+  await refresh(true);
+  clearInterval(poll);
+  poll=setInterval(()=>{if(!document.hidden&&!busy&&!editing)refresh(false)},20000);
+}
+async function refresh(first){
+  const id=evId;
+  try{
+    const d=await api('getEvent',id);
+    if(id!==evId)return;
+    if(!d){$('loading').classList.add('hide');status('このイベントは見つかりませんでした。削除されたか、URLが間違っています。');forget(id);return}
+    apply(d);
+  }catch(e){if(first){$('loading').classList.add('hide');status('読み込めませんでした：'+errMsg(e))}}
+}
+function apply(d){ev=d.event;answers=d.answers||[];remember(ev.id,ev.title);renderEvent()}
+
+/* ---------- イベント表示 ---------- */
+function renderEvent(){
+  $('loading').classList.add('hide');
+  document.title=(ev.title||'日程調整')+' | 日程調整';
+  $('eTitle').textContent=ev.title||'(無題)';
+  $('eMemo').textContent=ev.memo||'';$('eMemo').classList.toggle('hide',!ev.memo);
+  $('shareUrl').value=BASE+'?e='+ev.id;
+  const st=stats(),act=st.filter(c=>!c.ex),hid=st.filter(c=>c.ex);
+  $('mResp').textContent=answers.length;$('mCand').textContent=act.length;
+  const best=pickBest(act);
+  // cards
+  $('cards').classList.toggle('hide',view!=='cards');
+  $('tableWrap').classList.toggle('hide',view!=='table');
+  $('cards').innerHTML=act.length?act.map(c=>{
+    const n=c.n||1,who=['o','t','x'].flatMap(k=>answers.filter(a=>a.marks&&a.marks[c.id]===k).map(a=>`<span class="p ${k}" data-a="${esc(a.id)}"><i>${SYM[k]}</i>${esc(a.name)}</span>`)).join('');
+    return `<article class="cand${c===best?' best':''}">${dateBox(c)}<div>
+      <div class="ctop"><span class="ctime">${esc(timeText(c))}</span>${c===best?'<span class="badge">いちばん集まれる</span>':''}</div>
+      <div class="meter" aria-hidden="true">${c.o?`<i class="o" style="width:${c.o/n*100}%"></i>`:''}${c.t?`<i class="t" style="width:${c.t/n*100}%"></i>`:''}${c.x?`<i class="x" style="width:${c.x/n*100}%"></i>`:''}</div>
+      <div class="counts"><span class="o">○<b>${c.o}</b></span><span class="t">△<b>${c.t}</b></span><span class="x">×<b>${c.x}</b></span></div>
+      ${who?`<div class="who">${who}</div>`:''}
+    </div></article>`}).join(''):'<div class="empty">表示できる候補日がありません。</div>';
+  // table
+  $('tbl').innerHTML=`<thead><tr><th>日程</th><th>○</th><th>△</th><th>×</th>${answers.map(a=>`<th><button type="button" class="nm" data-edit="${esc(a.id)}" title="${esc(a.name)}さんの回答を編集">${esc(a.name)}</button></th>`).join('')}</tr></thead><tbody>${
+    act.map(c=>`<tr class="${c===best?'best':''}"><td><b>${esc(shortLabel(c))}</b> <span class="mut">${esc(parse(c.label)?parse(c.label).rest:'')}</span></td><td class="num" style="color:var(--o)">${c.o}</td><td class="num" style="color:var(--t)">${c.t}</td><td class="num" style="color:var(--x)">${c.x}</td>${
+      answers.map(a=>{const m=a.marks&&a.marks[c.id];return `<td>${m?`<span class="mk ${m}">${SYM[m]}</span>`:'<span style="color:var(--faint)">–</span>'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+  // comments
+  const cms=answers.filter(a=>a.comment);
+  $('cmWrap').classList.toggle('hide',!cms.length);
+  $('comments').innerHTML=cms.map(a=>`<div class="cm"><span class="av" style="background:${avColor(a.name)}">${esc([...String(a.name)][0]||'?')}</span><div><b>${esc(a.name)}</b><p>${esc(a.comment)}</p></div></div>`).join('');
+  // organizer
+  if(document.activeElement!==$('sTh'))$('sTh').value=+ev.threshold||80;
+  if(document.activeElement!==$('sMin'))$('sMin').value=+ev.minResp||4;
+  $('hidWrap').classList.toggle('hide',!hid.length);
+  $('hidList').innerHTML=hid.map(c=>`<li>${esc(c.label)}（×${c.x}/${c.n}人）</li>`).join('');
+}
+
+/* ---------- 表示切り替え ---------- */
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(ev)renderEvent();
+});
+
+/* ---------- 回答シート ---------- */
+function openSheet(id){
+  editing=id;
+  const a=answers.find(x=>x.id===id);
+  draft=a?{name:a.name||'',comment:a.comment||'',marks:Object.assign({},a.marks||{})}:{name:'',comment:'',marks:{}};
+  $('fHead').textContent=a?`${a.name}さんの回答を編集`:'出欠を入力';
+  $('bDelAns').classList.toggle('hide',!a);
+  $('aName').value=draft.name;$('aComment').value=draft.comment;
+  drawPicks();
+  $('veil').classList.add('on');$('veil').setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>(a?$('bSave'):$('aName')).focus(),50);
+}
+function drawPicks(){
+  const act=stats().filter(c=>!c.ex);
+  $('aList').innerHTML=act.map(c=>`<li><span class="lbl"><b>${esc(shortLabel(c))}</b><span>${esc(timeText(c))}</span></span><span class="pick" role="group" aria-label="${esc(c.label)}">${['o','t','x'].map(k=>`<button type="button" class="${k}" data-c="${esc(c.id)}" data-m="${k}" aria-pressed="${draft.marks[c.id]===k}" aria-label="${k==='o'?'参加できる':k==='t'?'未定':'参加できない'}">${SYM[k]}</button>`).join('')}</span></li>`).join('')||'<li class="mut">回答できる候補日がありません。</li>';
+}
+function closeSheet(){
+  editing=null;draft=null;$('veil').classList.remove('on');$('veil').setAttribute('aria-hidden','true');document.body.style.overflow='';
+}
+$('bAnswer').onclick=()=>openSheet('new');
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openSheet(b.dataset.edit)});
+$('cards').addEventListener('click',e=>{const p=e.target.closest('[data-a]');if(p)openSheet(p.dataset.a)});
+$('bClose').onclick=closeSheet;
+$('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeSheet()});
+$('aList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b||!draft)return;
+  const c=b.dataset.c,m=b.dataset.m;
+  if(draft.marks[c]===m)delete draft.marks[c];else draft.marks[c]=m;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',draft.marks[c]===x.dataset.m));
+});
+document.querySelector('.all').addEventListener('click',e=>{
+  const b=e.target.closest('[data-all]');if(!b||!draft)return;
+  for(const c of stats().filter(c=>!c.ex)){if(b.dataset.all)draft.marks[c.id]=b.dataset.all;else delete draft.marks[c.id]}
+  drawPicks();
+});
+$('aName').oninput=e=>{if(draft)draft.name=e.target.value};
+$('aComment').oninput=e=>{if(draft)draft.comment=e.target.value};
+$('fAns').onsubmit=async e=>{
+  e.preventDefault();if(!draft)return;
+  if(!draft.name.trim()){$('aName').focus();toast('お名前を入れてください');return}
+  busy=true;$('bSave').disabled=true;$('bSave').textContent='保存中…';
+  try{const d=await api('saveAnswer',evId,editing==='new'?'':editing,draft);closeSheet();apply(d);toast('回答を保存しました')}
+  catch(err){toast('保存できませんでした：'+errMsg(err))}
+  busy=false;$('bSave').disabled=false;$('bSave').textContent='回答を保存';
+};
+function twoStep(btn,fn){
+  const label=btn.textContent;
+  return async()=>{
+    if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='もう一度押すと削除';setTimeout(()=>{btn.dataset.sure='';btn.textContent=label},4000);return}
+    btn.dataset.sure='';btn.textContent=label;busy=true;btn.disabled=true;
+    try{await fn()}catch(err){toast('削除できませんでした：'+errMsg(err))}
+    busy=false;btn.disabled=false;
+  };
+}
+$('bDelAns').onclick=twoStep($('bDelAns'),async()=>{
+  if(!editing||editing==='new')return;
+  const d=await api('deleteAnswer',evId,editing);closeSheet();apply(d);toast('回答を削除しました');
+});
+
+/* ---------- 主催者設定 ---------- */
+$('bSet').onclick=async()=>{
+  if(!ev)return;
+  const add=$('sAdd').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  busy=true;$('bSet').disabled=true;
+  try{apply(await api('saveSettings',evId,{threshold:$('sTh').value,minResp:$('sMin').value,addCands:add}));$('sAdd').value='';toast('設定を保存しました')}
+  catch(err){toast('保存できませんでした：'+errMsg(err))}
+  busy=false;$('bSet').disabled=false;
+};
+$('bDelEv').onclick=twoStep($('bDelEv'),async()=>{await api('deleteEvent',evId);forget(evId);go('',true);toast('イベントを削除しました')});
+
+/* ---------- 共有 ---------- */
+$('bCopy').onclick=async()=>{
+  const i=$('shareUrl');
+  try{await navigator.clipboard.writeText(i.value);toast('URLをコピーしました')}
+  catch(e){i.focus();i.select();try{document.execCommand('copy');toast('URLをコピーしました')}catch(_){toast('選択したのでコピーしてください')}}
+};
+
+/* ---------- 作成 ---------- */
+function renderChips(){
+  $('nChips').innerHTML=chips.map((c,i)=>`<span class="chip">${esc(c)}<button type="button" data-rm="${i}" aria-label="${esc(c)}を削除">✕</button></span>`).join('');
+}
+$('nChips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){chips.splice(+b.dataset.rm,1);renderChips()}});
+$('bAddDate').onclick=()=>{
+  const d=$('nDate').value;if(!d){$('nDate').focus();return}
+  const p=d.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
+  const line=`${p[1]}/${p[2]}(${WD[dt.getDay()]})${$('nTime').value?' '+$('nTime').value+'〜':''}`;
+  if(!chips.includes(line))chips.push(line);
+  renderChips();
+};
+$('fNew').onsubmit=async e=>{
+  e.preventDefault();
+  const title=$('nTitle').value.trim();
+  const cands=[...chips,...$('nCands').value.split('\n').map(s=>s.trim()).filter(Boolean)];
+  if(!title){$('nTitle').focus();toast('イベント名を入れてください');return}
+  if(!cands.length){$('nDate').focus();toast('候補日程を1つ以上入れてください');return}
+  $('bCreate').disabled=true;$('bCreate').textContent='作成中…';
+  try{
+    const r=await api('createEvent',{title,memo:$('nMemo').value.trim(),cands});
+    $('fNew').reset();chips=[];renderChips();go(r.id,true);
+  }catch(err){toast('作成できませんでした：'+errMsg(err))}
+  $('bCreate').disabled=false;$('bCreate').textContent='イベントを作成';
+};
+
+/* ---------- 起動 ---------- */
+$('toHome').onclick=()=>go('',true);
+$('logo').addEventListener('click',e=>{e.preventDefault();go('',true)});
+$('evList').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go,true)}});
+if(GAS&&google.script.history)google.script.history.setChangeHandler(e=>go((e.location&&e.location.parameter&&e.location.parameter.e)||'',false));
+else addEventListener('popstate',()=>go(new URLSearchParams(location.search).get('e')||'',false));
+const init=document.body.dataset.init;
+go(init&&!/^<!--/.test(init)?init:(new URLSearchParams(location.search).get('e')||''),false);
+}
+</script>
+</body>
+</html>
