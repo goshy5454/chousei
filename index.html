@@ -112,7 +112,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.7}
 .counts b{font-weight:600;margin-left:3px}
 .counts .o b{color:var(--o)}.counts .t b{color:var(--t)}.counts .x b{color:var(--x)}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.p{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--soft)}
+.p{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--soft)}
 .p i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
 .p.o i{background:var(--o)}.p.t i{background:var(--t)}.p.x i{background:var(--x)}
 /* table */
@@ -146,7 +146,22 @@ details.org[open]>summary{color:var(--ink)}
 .hidden-list li{padding:6px 0;border-top:1px solid var(--line)}
 /* sticky cta */
 .cta{position:sticky;bottom:0;z-index:15;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 60%,transparent)}
-.cta .btn{width:100%;min-height:54px;font-size:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
+.cta>.btn{width:100%;min-height:54px;font-size:16px;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 30%,transparent)}
+.me{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(16,24,40,.14),0 0 0 1px var(--line)}
+.me .av{width:40px;height:40px;font-size:16px}
+.me-t{flex:1;line-height:1.3;min-width:0}
+.me-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-t span{font-size:12px;color:var(--sub)}
+.me .btn{min-height:44px;padding:0 18px;font-size:15px;flex:none}
+.another{display:block;margin:6px auto 0;border:0;background:none;color:var(--sub);font-size:13px;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.p.me-chip{box-shadow:0 0 0 2px var(--acc);background:var(--acc-soft);cursor:pointer;font-weight:600}
+.p.me-chip::after{content:"あなた";font-size:10px;font-weight:700;color:var(--acc);margin-left:2px}
+.nm-plain{font-weight:600;font-size:13px;padding:6px 8px;display:inline-block;max-width:8em;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.nm.mine{color:var(--acc);background:var(--acc-soft)}
+.cm.mine{box-shadow:0 0 0 2px var(--acc),var(--shadow)}
+.adel{margin-left:auto;border:0;background:none;color:var(--faint);font-size:12px;cursor:pointer;min-height:32px;padding:0 4px;flex:none}
+.adel:hover{color:var(--x)}
+.edlink{border:0;background:none;color:var(--sub);font-size:13px;cursor:pointer;padding:14px 0 4px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 /* sheet */
 .veil{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
 .veil.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s}
@@ -309,7 +324,15 @@ details.bulk .in{background:var(--card)}
     </div>
   </details>
 
-  <div class="cta"><button type="button" class="btn" id="bAnswer">出欠を入力する</button></div>
+  <div class="cta">
+    <div class="me hide" id="meBar">
+      <span class="av" id="meAv"></span>
+      <div class="me-t"><b id="meName"></b><span>日程や内容はいつでも変更できます</span></div>
+      <button type="button" class="btn" id="bEdit">回答を変更</button>
+    </div>
+    <button type="button" class="btn" id="bAnswer">出欠を入力する</button>
+    <button type="button" class="another hide" id="bAnother">別の人として回答する</button>
+  </div>
 </section>
 </main>
 
@@ -330,8 +353,9 @@ details.bulk .in{background:var(--card)}
       <textarea class="in" id="aFood" maxlength="300" style="min-height:72px" placeholder="例：えびアレルギー／辛いものが苦手（なければ「特になし」）"></textarea>
       <label class="f">お酒<small class="req">必須</small><small>複数選べます</small></label>
       <div class="wds" id="aDrinks" role="group" aria-label="お酒"><button type="button" class="tg" data-dk="lots" aria-pressed="false">好き（飲み放題）</button><button type="button" class="tg" data-dk="some" aria-pressed="false">嗜む程度（1・2杯）</button><button type="button" class="tg" data-dk="none" aria-pressed="false">飲まない</button></div>
+      <button type="button" class="edlink hide" id="bEdLink">別のスマホやPCでも変更できるリンクをコピー</button>
     </div>
-    <div class="sh-foot">
+    <div class="sh-foot" style="flex-wrap:wrap">
       <button type="button" class="btn danger sm hide" id="bDelAns">削除</button>
       <button class="btn save" id="bSave">回答を保存</button>
     </div>
@@ -376,6 +400,13 @@ const remember=(id,title)=>{try{const l=recent().filter(x=>x.id!==id);l.unshift(
 const forget=id=>{try{localStorage.setItem(RKEY,JSON.stringify(recent().filter(x=>x.id!==id)))}catch(e){}};
 const keys=()=>{try{return JSON.parse(localStorage.getItem(KKEY))||{}}catch(e){return{}}};
 const setKey=(id,k)=>{try{const m=keys();if(k)m[id]=k;else delete m[id];localStorage.setItem(KKEY,JSON.stringify(m))}catch(e){}};
+const MKEY='chousei-mine';
+const mineAll=()=>{try{return JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){return{}}};
+const addMine=(eid,id,key)=>{try{const m=mineAll(),l=(m[eid]||[]).filter(x=>x.id!==id);l.push({id,key});m[eid]=l.slice(-10);localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}};
+const dropMine=(eid,id)=>{try{const m=mineAll();m[eid]=(m[eid]||[]).filter(x=>x.id!==id);localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}};
+const mineKey=id=>{const r=(mineAll()[evId]||[]).find(x=>x.id===id);return r?r.key:null};
+const isMine=id=>mineKey(id)!==null;
+const myAnswer=()=>{const l=(mineAll()[evId]||[]).slice().reverse();for(const x of l){const a=answers.find(y=>y.id===x.id);if(a)return a}return null};
 const isAdmin=()=>!!ev&&(!ev.hasAdmin||!!adminKey);
 
 /* ---------- 日付ラベル ---------- */
@@ -483,6 +514,10 @@ function renderEvent(){
   if(fixed){$('dLabel').textContent=fixed.label;const u=calUrl(fixed);$('dCal').classList.toggle('hide',!u);if(u)$('dCal').href=u}
   // LINE
   $('bLine').href='https://line.me/R/msg/text/?'+encodeURIComponent(`「${ev.title}」の日程調整です。都合を入力してください。\n${shareUrl()}`);
+  // 自分の回答
+  const me=myAnswer();
+  $('meBar').classList.toggle('hide',!me);$('bAnswer').classList.toggle('hide',!!me);$('bAnother').classList.toggle('hide',!me);
+  if(me){$('meName').textContent=me.name+'さんとして回答済み';$('meAv').textContent=[...String(me.name)][0]||'?';$('meAv').style.background=avColor(me.name)}
   // 主催者
   $('adminBox').classList.toggle('hide',!admin);
   $('org').classList.toggle('hide',!admin);
@@ -494,7 +529,7 @@ function renderEvent(){
   $('cards').classList.toggle('hide',view!=='cards');
   $('tableWrap').classList.toggle('hide',view!=='table');
   $('cards').innerHTML=act.length?act.map(c=>{
-    const n=c.n||1,who=['o','t','x'].flatMap(k=>answers.filter(a=>a.marks&&a.marks[c.id]===k).map(a=>`<span class="p ${k}" data-a="${esc(a.id)}"><i>${SYM[k]}</i>${esc(a.name)}</span>`)).join('');
+    const n=c.n||1,who=['o','t','x'].flatMap(k=>answers.filter(a=>a.marks&&a.marks[c.id]===k).map(a=>isMine(a.id)?`<span class="p ${k} me-chip" data-a="${esc(a.id)}" role="button" tabindex="0" title="自分の回答を変更"><i>${SYM[k]}</i>${esc(a.name)}</span>`:`<span class="p ${k}"><i>${SYM[k]}</i>${esc(a.name)}</span>`)).join('');
     return `<article class="cand${c===fixed?' fixed':c===best&&!fixed?' best':''}">${dateBox(c)}<div>
       <div class="ctop"><span class="ctime">${esc(timeText(c))}</span>${c===fixed?'<span class="badge fix">決定</span>':c===best&&!fixed?'<span class="badge">いちばん集まれる</span>':''}</div>
       <div class="meter" aria-hidden="true">${c.o?`<i class="o" style="width:${c.o/n*100}%"></i>`:''}${c.t?`<i class="t" style="width:${c.t/n*100}%"></i>`:''}${c.x?`<i class="x" style="width:${c.x/n*100}%"></i>`:''}</div>
@@ -503,7 +538,7 @@ function renderEvent(){
       ${admin?`<button type="button" class="decide" data-fix="${c===fixed?'':esc(c.id)}">${c===fixed?'決定を取り消す':'この日に決定する'}</button>`:''}
     </div></article>`}).join(''):'<div class="empty">表示できる候補日がありません。</div>';
   // table
-  $('tbl').innerHTML=`<thead><tr><th>日程</th><th>○</th><th>△</th><th>×</th>${answers.map(a=>`<th><button type="button" class="nm" data-edit="${esc(a.id)}" title="${esc(a.name)}さんの回答を編集">${esc(a.name)}</button></th>`).join('')}</tr></thead><tbody>${
+  $('tbl').innerHTML=`<thead><tr><th>日程</th><th>○</th><th>△</th><th>×</th>${answers.map(a=>`<th>${isMine(a.id)?`<button type="button" class="nm mine" data-edit="${esc(a.id)}" title="自分の回答を変更">${esc(a.name)}</button>`:`<span class="nm-plain">${esc(a.name)}</span>`}</th>`).join('')}</tr></thead><tbody>${
     act.map(c=>`<tr class="${c===best?'best':''}"><td><b>${esc(shortLabel(c))}</b> <span class="mut">${esc(parse(c.label)?parse(c.label).rest:'')}</span></td><td class="num" style="color:var(--o)">${c.o}</td><td class="num" style="color:var(--t)">${c.t}</td><td class="num" style="color:var(--x)">${c.x}</td>${
       answers.map(a=>{const m=a.marks&&a.marks[c.id];return `<td>${m?`<span class="mk ${m}">${SYM[m]}</span>`:'<span style="color:var(--faint)">–</span>'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
   // comments
@@ -511,7 +546,7 @@ function renderEvent(){
   $('cmWrap').classList.toggle('hide',!cms.length);
   const dc={lots:0,some:0,none:0};answers.forEach(a=>(a.drinks||[]).forEach(d=>{if(d in dc)dc[d]++}));
   $('dsum').innerHTML=dc.lots+dc.some+dc.none?Object.keys(DK).map(k=>`<span>${DK[k]}<b>${dc[k]}人</b></span>`).join(''):'';
-  $('comments').innerHTML=cms.map(a=>`<div class="cm"><span class="av" style="background:${avColor(a.name)}">${esc([...String(a.name)][0]||'?')}</span><div style="flex:1"><b>${esc(a.name)}</b>${
+  $('comments').innerHTML=cms.map(a=>`<div class="cm${isMine(a.id)?' mine':''}"><span class="av" style="background:${avColor(a.name)}">${esc([...String(a.name)][0]||'?')}</span><div style="flex:1"><div class="row" style="gap:6px;flex-wrap:nowrap"><b>${esc(a.name)}</b>${admin&&!isMine(a.id)?`<button type="button" class="adel" data-adel="${esc(a.id)}">削除</button>`:''}</div>${
     a.comment?`<p>${esc(a.comment)}</p>`:''}${
     a.place?`<div class="mrow"><em>場所</em>${esc(a.place)}</div>`:''}${
     a.food?`<div class="mrow"><em>アレルギー・好き嫌い等</em>${esc(a.food)}</div>`:''}${
@@ -533,11 +568,12 @@ document.querySelector('.tabs').addEventListener('click',e=>{
 
 /* ---------- 回答シート ---------- */
 function openSheet(id){
+  if(id!=='new'&&!isMine(id)){toast('この回答は、記入した人だけが変更できます');return}
   editing=id;
   const a=answers.find(x=>x.id===id);
   draft=a?{name:a.name||'',comment:a.comment||'',marks:Object.assign({},a.marks||{}),place:a.place||'',food:a.food||'',drinks:(a.drinks||[]).slice()}:{name:'',comment:'',marks:{},place:'',food:'',drinks:[]};
-  $('fHead').textContent=a?`${a.name}さんの回答を編集`:'出欠を入力';
-  $('bDelAns').classList.toggle('hide',!a);
+  $('fHead').textContent=a?'回答を変更':'出欠を入力';
+  $('bDelAns').classList.toggle('hide',!a);$('bEdLink').classList.toggle('hide',!a);
   $('aName').value=draft.name;$('aComment').value=draft.comment;$('aPlace').value=draft.place;$('aFood').value=draft.food;
   document.querySelectorAll('#aDrinks [data-dk]').forEach(b=>b.setAttribute('aria-pressed',draft.drinks.includes(b.dataset.dk)));
   drawPicks();
@@ -554,8 +590,19 @@ function closeSheet(){
   editing=null;draft=null;$('veil').classList.remove('on');$('veil').setAttribute('aria-hidden','true');document.body.style.overflow='';
 }
 $('bAnswer').onclick=()=>openSheet('new');
+$('bAnother').onclick=()=>openSheet('new');
+$('bEdit').onclick=()=>{const me=myAnswer();if(me)openSheet(me.id)};
 $('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openSheet(b.dataset.edit)});
 $('cards').addEventListener('click',e=>{const p=e.target.closest('[data-a]');if(p)openSheet(p.dataset.a)});
+$('cards').addEventListener('keydown',e=>{const p=e.target.closest('[data-a]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet(p.dataset.a)}});
+$('comments').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-adel]');if(!b)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='もう一度押すと削除';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='削除'}},4000);return}
+  busy=true;b.disabled=true;
+  try{apply(await api('deleteAnswer',evId,b.dataset.adel,adminKey));toast('回答を削除しました')}catch(err){toast('削除できませんでした：'+errMsg(err))}
+  busy=false;
+});
+$('bEdLink').onclick=()=>{if(editing&&editing!=='new')copyText(BASE+'?e='+ev.id+'&edit='+editing+'.'+(mineKey(editing)||''),'変更用リンクをコピーしました。自分の別の端末で開いてください')};
 $('bClose').onclick=closeSheet;
 $('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeSheet()});
@@ -587,7 +634,13 @@ $('fAns').onsubmit=async e=>{
   const miss=need.filter(x=>x[1]);
   if(miss.length){const el=$(miss[0][0]);el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus&&el.tagName!=='DIV')el.focus({preventScroll:true});toast(miss.map(x=>x[2]).join('・')+'を入力してください');return}
   busy=true;$('bSave').disabled=true;$('bSave').textContent='保存中…';
-  try{const d=await api('saveAnswer',evId,editing==='new'?'':editing,draft);closeSheet();apply(d);toast('回答を保存しました')}
+  try{
+    const wasNew=editing==='new';
+    const d=await api('saveAnswer',evId,wasNew?'':editing,draft,wasNew?'':(mineKey(editing)||''));
+    if(d.mine)addMine(evId,d.mine.id,d.mine.key);
+    else if(wasNew){const a=(d.answers||[]).filter(x=>x.name===draft.name.trim()).sort((x,y)=>(y.at||0)-(x.at||0))[0];if(a)addMine(evId,a.id,'')}
+    closeSheet();apply(d);toast(wasNew?'回答を保存しました。下のボタンからいつでも変更できます':'回答を変更しました');
+  }
   catch(err){toast('保存できませんでした：'+errMsg(err))}
   busy=false;$('bSave').disabled=false;$('bSave').textContent='回答を保存';
 };
@@ -602,7 +655,7 @@ function twoStep(btn,fn){
 }
 $('bDelAns').onclick=twoStep($('bDelAns'),async()=>{
   if(!editing||editing==='new')return;
-  const d=await api('deleteAnswer',evId,editing);closeSheet();apply(d);toast('回答を削除しました');
+  const id=editing;const d=await api('deleteAnswer',evId,id,mineKey(id)||'');dropMine(evId,id);closeSheet();apply(d);toast('回答を削除しました');
 });
 
 /* ---------- 主催者設定 ---------- */
@@ -703,6 +756,8 @@ const qs=new URLSearchParams(location.search),kInit=document.body.dataset.key&&!
 const init=document.body.dataset.init;
 const firstId=init&&!/^<!--/.test(init)?init:(qs.get('e')||'');
 if(firstId&&kInit&&/^[a-z0-9]{16,64}$/.test(kInit)){setKey(firstId,kInit);if(!GAS)history.replaceState(null,'','?e='+encodeURIComponent(firstId))}
+const ed=/^([a-z0-9]{1,40})\.([a-z0-9]{16,64})$/.exec(qs.get('edit')||'');
+if(firstId&&ed){addMine(firstId,ed[1],ed[2]);if(!GAS)history.replaceState(null,'','?e='+encodeURIComponent(firstId))}
 go(firstId,false);
 }
 </script>

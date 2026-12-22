@@ -109,7 +109,12 @@ function readEvent_(id) {
   if (!got) return null;
   const answers = rows_(ansSheet_()).slice(1)
     .filter(row => String(row[0]) === id)
-    .map(row => Object.assign(JSON.parse(row[3]), { id: String(row[1]) }))
+    .map(row => {
+      const a = Object.assign(JSON.parse(row[3]), { id: String(row[1]) });
+      a.locked = !!a.editKey;
+      delete a.editKey; // 記入者の鍵は返さない
+      return a;
+    })
     .sort((a, b) => (a.at || 0) - (b.at || 0));
   return { event: publicEvent_(id, got.event), answers: answers };
 }
@@ -202,7 +207,7 @@ function deleteEvent(id, key) {
   return JSON.stringify({ ok: true });
 }
 
-function saveAnswer(eventId, answerId, data) {
+function saveAnswer(eventId, answerId, data, editKey) {
   eventId = checkId_(eventId);
   data = data || {};
   const name = str_(data.name, 40);
@@ -224,38 +229,51 @@ function saveAnswer(eventId, answerId, data) {
     if (!drinks.length) throw new Error('お酒を選んでください');
     const s = ansSheet_();
     const vals = rows_(s);
-    let r = 0, at = Date.now();
+    let r = 0, at = Date.now(), key = '';
     if (answerId) {
       answerId = checkId_(answerId);
       r = findRow_(vals, 1, answerId);
-      if (r && String(vals[r - 1][0]) !== eventId) throw new Error('回答が見つかりません');
-      if (r) at = JSON.parse(vals[r - 1][3]).at || at;
-      else isNew = true;
+      if (!r || String(vals[r - 1][0]) !== eventId) throw new Error('回答が見つかりません');
+      const prev = JSON.parse(vals[r - 1][3]);
+      // 記入した本人（その回答の鍵を持つ人）だけが変更できる
+      if (!prev.editKey || String(editKey || '') !== prev.editKey) throw new Error('この回答は、記入した人だけが変更できます');
+      at = prev.at || at;
+      key = prev.editKey;
     } else {
       answerId = uid_();
+      key = secret_();
     }
     const answer = {
       name: name, comment: str_(data.comment, 200), marks: marks, at: at,
-      place: str_(data.place, 100), food: str_(data.food, 300), drinks: drinks
+      place: str_(data.place, 100), food: str_(data.food, 300), drinks: drinks, editKey: key
     };
     const row = [eventId, answerId, plain_(name), JSON.stringify(answer), new Date()];
     if (r) s.getRange(r, 1, 1, 5).setValues([row]);
     else s.appendRow(row);
     eventForMail = { event: got.event, answer: answer };
-    return JSON.stringify(readEvent_(eventId));
+    return JSON.stringify(Object.assign(readEvent_(eventId), { mine: { id: answerId, key: key } }));
   });
   if (eventForMail && eventForMail.event.notify !== false) notify_(eventId, eventForMail.event, eventForMail.answer, isNew);
   return result;
 }
 
-function deleteAnswer(eventId, answerId) {
+// 記入した本人、または主催者だけが削除できる
+function deleteAnswer(eventId, answerId, key) {
   eventId = checkId_(eventId);
   answerId = checkId_(answerId);
+  key = String(key || '');
   return withLock_(() => {
     const s = ansSheet_();
     const vals = rows_(s);
     const r = findRow_(vals, 1, answerId);
-    if (r && String(vals[r - 1][0]) === eventId) s.deleteRow(r);
+    if (r && String(vals[r - 1][0]) === eventId) {
+      const prev = JSON.parse(vals[r - 1][3]);
+      const got = loadEvent_(eventId);
+      const isAuthor = !!prev.editKey && key === prev.editKey;
+      const isAdmin = !!got && (got.event.adminKey ? key === got.event.adminKey : false);
+      if (!isAuthor && !isAdmin) throw new Error('この回答は、記入した人か主催者だけが削除できます');
+      s.deleteRow(r);
+    }
     return JSON.stringify(readEvent_(eventId));
   });
 }
